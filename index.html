@@ -54,6 +54,20 @@
       .print-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
     .print-only { display: none; }
+    /* Compact Excel-style horizontal grid matching user count sheet */
+    #desktopTableBody td, #tableViewSection thead th {
+      border: 1px solid #cbd5e1;
+    }
+    #desktopTableBody td {
+      padding-top: 5px;
+      padding-bottom: 5px;
+      vertical-align: middle;
+    }
+    #tableViewSection thead th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -251,6 +265,11 @@
             <input id="autoCalcToggle" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-600 rounded" />
             <span>حاسبة الملاحظات تضع الإجمالي تلقائياً</span>
           </label>
+          <button id="btnToggleView" type="button" title="تبديل بين شكل الجدول (زي الإكسيل) وشكل البطاقات"
+            class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 transition">
+            <i data-lucide="layout-list" class="w-3.5 h-3.5"></i>
+            <span id="viewModeLabel">بطاقات</span>
+          </button>
           <button id="btnAddItem" type="button"
             class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 transition">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -272,9 +291,9 @@
     </section>
 
     <!-- Desktop Table View -->
-    <section class="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <section id="tableViewSection" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="table-scroll overflow-x-auto max-h-[65vh]">
-        <table class="w-full text-right border-collapse min-w-[1050px]">
+        <table class="w-full text-right border-collapse min-w-[1100px] border border-slate-300">
           <thead class="sticky top-0 z-10 bg-slate-800 text-white text-xs">
             <tr>
               <th class="px-2.5 py-3 text-center w-10">NO</th>
@@ -301,7 +320,7 @@
     </section>
 
     <!-- Mobile Card View -->
-    <section class="md:hidden space-y-2.5 pb-6" id="mobileCardsContainer"></section>
+    <section class="hidden space-y-2.5 pb-6" id="mobileCardsContainer"></section>
     <div id="mobileEmpty" class="hidden md:hidden bg-white rounded-xl border border-slate-200 py-10 px-4 text-center text-slate-500 text-sm">
       لا توجد أصناف مطابقة لخيارات البحث أو التصفية الحالية.
     </div>
@@ -539,7 +558,7 @@
 
       /*__EMBEDDED_DATA__*/
       const EMBEDDED = window.__ACROW_INVENTORY_DATA__ || null;
-      const STORAGE_KEY = 'acrow_inventory_audit_v2';
+      const STORAGE_KEY = 'acrow_inventory_audit_v3';
       const TODAY_ISO = new Date().toISOString().slice(0, 10);
 
       // Exact sample data extracted from the user's attached screenshots
@@ -662,9 +681,10 @@
       let state = {
         activeTab: 'OSP_IN',
         search: '',
-        locatorIn: 'OSP In.Ground..',
+        locatorIn: 'ALL',
         supplierOut: 'ALL',
         statusFilter: 'ALL',
+        viewMode: 'table',
         snapshotDate: TODAY_ISO,
         autoCalc: true,
         items: getDefaultItems(),
@@ -1054,7 +1074,7 @@
         mobileWrap.innerHTML = '';
 
         document.getElementById('desktopEmpty').classList.toggle('hidden', list.length > 0);
-        document.getElementById('mobileEmpty').classList.toggle('hidden', list.length > 0);
+        document.getElementById('mobileEmpty').classList.toggle('hidden', list.length > 0 || state.viewMode !== 'cards');
 
         list.forEach((item, idx) => {
           const calc = calcFromNotes(item.notes);
@@ -1676,7 +1696,7 @@
       document.getElementById('btnResetDo').addEventListener('click', () => {
         state.items = getDefaultItems();
         state.meta = getDefaultMeta();
-        state.locatorIn = 'OSP In.Ground..';
+        state.locatorIn = 'ALL';
         state.supplierOut = 'ALL';
         state.statusFilter = 'ALL';
         saveState();
@@ -1893,6 +1913,26 @@
           }
         });
       }
+
+      // View Mode Toggle (Table Excel-style <-> Cards)
+      function applyViewMode() {
+        const isTable = (state.viewMode || 'table') === 'table';
+        const tblSec = document.getElementById('tableViewSection');
+        const mobSec = document.getElementById('mobileCardsContainer');
+        const lbl = document.getElementById('viewModeLabel');
+        if (tblSec) tblSec.classList.toggle('hidden', !isTable);
+        if (mobSec) mobSec.classList.toggle('hidden', isTable);
+        if (lbl) lbl.textContent = isTable ? 'عرض بطاقات' : 'عرض جدول';
+      }
+      const btnToggleView = document.getElementById('btnToggleView');
+      if (btnToggleView) {
+        btnToggleView.addEventListener('click', () => {
+          state.viewMode = (state.viewMode || 'table') === 'table' ? 'cards' : 'table';
+          applyViewMode();
+          renderAll();
+        });
+      }
+      applyViewMode();
 
       // Print
       document.getElementById('btnPrint').addEventListener('click', () => {
