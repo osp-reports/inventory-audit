@@ -1,0 +1,26 @@
+{
+  "name": "لجنة الجرد السنوي - Acrow Misr",
+  "short_name": "جرد أكرو",
+  "description": "تطبيق لجنة الجرد السنوي لـ Acrow Misr - OSP In & OSP Out",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f213d",
+  "theme_color": "#0f213d",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
