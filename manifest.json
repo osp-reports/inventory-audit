@@ -6,7 +6,7 @@
   "display": "standalone",
   "background_color": "#0f213d",
   "theme_color": "#0f213d",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
